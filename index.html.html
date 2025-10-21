@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Special Invitation</title>
+<style>
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background-color: #f5f0e6; /* crema clara */
+    color: #3e2f2f; /* marrón oscuro */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+  #container {
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+    padding: 40px;
+    border-radius: 12px;
+    background-color: #fff5eb; /* un poco más claro que fondo */
+    box-shadow: 0 4px 20px rgba(62,47,47,0.2);
+  }
+  h1 {
+    font-size: 24px;
+    margin-bottom: 30px;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  button {
+    padding: 12px 24px;
+    margin: 8px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    background-color: #a67c52;
+    color: #fff5eb;
+    transition: background 0.2s, opacity 0.6s ease;
+    opacity: 0;
+  }
+  button:hover {
+    background-color: #8b613e;
+  }
+  .summary {
+    text-align: left;
+    margin-top: 20px;
+    line-height: 1.6;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .comments {
+    margin-top: 20px;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  textarea {
+    width: 100%;
+    border-radius: 8px;
+    padding: 8px;
+    font-family: inherit;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+<div id="container">
+  <h1 id="question">Would you like to go out with me?</h1>
+  <div id="buttons">
+    <button onclick="answer('yes')">Yes</button>
+    <button onclick="answer('no')">No</button>
+  </div>
+</div>
+
+<script>
+let responses = { day: "", time: "", activity: "" };
+
+function fadeIn(element) {
+  element.style.opacity = 0;
+  setTimeout(() => element.style.opacity = 1, 50);
+}
+
+window.onload = () => {
+  fadeIn(document.getElementById('question'));
+  document.querySelectorAll('button').forEach(btn => fadeIn(btn));
+};
+
+function answer(choice) {
+  const q = document.getElementById('question');
+  const btns = document.getElementById('buttons');
+  
+  if(q.innerText === "Would you like to go out with me?" || q.innerText === "I know you want") {
+    q.innerText = (choice === 'yes') ? "Which day works best for you?" : "I know you want";
+    btns.innerHTML = '<button onclick="selectDay(\'Wednesday\')">Wednesday</button>' +
+                     '<button onclick="selectDay(\'Thursday\')">Thursday</button>';
+    fadeInElements();
+  }
+}
+
+function selectDay(day) {
+  responses.day = day;
+  const q = document.getElementById('question');
+  const btns = document.getElementById('buttons');
+
+  q.innerText = "What time would be good for you?";
+  btns.innerHTML = "";
+  let start = (day === "Wednesday") ? 1 : 6;
+  let end = (day === "Wednesday") ? 6 : 9;
+  for(let i = start; i <= end; i++) {
+    btns.innerHTML += `<button onclick="selectTime('${i} PM')">${i} PM</button>`;
+  }
+  fadeInElements();
+}
+
+function selectTime(time) {
+  responses.time = time;
+  const q = document.getElementById('question');
+  const btns = document.getElementById('buttons');
+
+  q.innerText = "How would you like to spend our time?";
+  btns.innerHTML = '<button onclick="selectActivity(\'Just talk and relax at school\')">Just talk and relax at school</button>' +
+                   '<button onclick="selectActivity(\'Go somewhere nice together\')">Go somewhere nice together</button>' +
+                   '<button onclick="selectActivity(\'You decide, surprise me\')">You decide, surprise me</button>';
+  fadeInElements();
+}
+
+function selectActivity(activity) {
+  responses.activity = activity;
+  showFinalScreen();
+}
+
+function showFinalScreen() {
+  const container = document.getElementById('container');
+  container.innerHTML = `
+    <h1>Perfect!!</h1>
+    <div class="summary">
+      <p><strong>Day:</strong> ${responses.day}</p>
+      <p><strong>Time:</strong> ${responses.time}</p>
+      <p><strong>Activity:</strong> ${responses.activity}</p>
+    </div>
+    <div class="comments">
+      <p>Comments, suggestions, or ideas about this plan?</p>
+      <textarea id="extraComments" rows="4"></textarea>
+      <button onclick="sendComments()">Send</button>
+    </div>
+  `;
+  fadeInElements();
+}
+
+function sendComments() {
+  const extra = document.getElementById('extraComments').value;
+  const dataToSend = {...responses, comments: extra};
+
+  fetch("https://formspree.io/f/xgvnbyzp", {
+    method: "POST",
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify(dataToSend)
+  });
+
+  const container = document.getElementById('container');
+  container.innerHTML = `<h1>Graciassss </h1><p>Ahora vuelve al chat jsjs</p>`;
+  fadeInElements();
+}
+
+function fadeInElements() {
+  fadeIn(document.querySelector('#container h1'));
+  document.querySelectorAll('button, .summary, .comments').forEach(el => fadeIn(el));
+}
+</script>
+</body>
+</html>
